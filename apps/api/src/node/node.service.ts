@@ -11,6 +11,17 @@ export class NodeService {
     return this.prisma.node.create({ data: dto as any });
   }
 
+  search(q: string) {
+    return this.prisma.node.findMany({
+      where: {
+        OR: [
+          { title: { contains: q, mode: 'insensitive' } },
+          { content: { contains: q, mode: 'insensitive' } },
+        ],
+      },
+    });
+  }
+
   findAll() {
     return this.prisma.node.findMany();
   }
