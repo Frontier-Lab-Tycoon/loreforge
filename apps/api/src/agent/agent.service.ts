@@ -1,5 +1,6 @@
 import { Injectable, NotFoundException } from '@nestjs/common';
 import { PrismaService } from '../prisma/prisma.service';
+import { CreateNodeDto } from '../node/dto/create-node.dto';
 
 @Injectable()
 export class AgentService {
@@ -17,8 +18,8 @@ export class AgentService {
     return node;
   }
 
-  ingest(data: any) {
-    return this.prisma.node.create({ data });
+  ingest(dto: CreateNodeDto) {
+    return this.prisma.node.create({ data: dto });
   }
 
   async query(q: string) {

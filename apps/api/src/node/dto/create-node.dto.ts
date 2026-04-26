@@ -1,28 +1,27 @@
-import { NodeType, NodeStatus, Visibility } from '@prisma/client';
+import {
+  NodeType,
+  NodeStatus,
+  Visibility,
+} from '@prisma/client';
 import {
   IsString,
   IsEnum,
   IsOptional,
-  IsJSON,
-  IsDate,
-  IsNumber,
   IsBoolean,
+  IsArray,
+  IsDateString,
+  IsNumber,
 } from 'class-validator';
 
 export class CreateNodeDto {
-  @IsEnum(NodeType)
-  type: NodeType;
+  @IsString()
+  slug: string;
 
   @IsString()
   title: string;
 
-  @IsString()
-  @IsOptional()
-  content?: string;
-
-  @IsString()
-  @IsOptional()
-  description?: string;
+  @IsEnum(NodeType)
+  type: NodeType;
 
   @IsEnum(NodeStatus)
   @IsOptional()
@@ -34,77 +33,144 @@ export class CreateNodeDto {
 
   @IsString()
   @IsOptional()
-  config?: string;
+  summary?: string;
 
+  @IsString()
+  @IsOptional()
+  content?: string;
+
+  @IsArray()
+  @IsString({ each: true })
+  @IsOptional()
+  authors?: string[];
+
+  @IsArray()
+  @IsString({ each: true })
+  @IsOptional()
+  tags?: string[];
+
+  @IsBoolean()
+  @IsOptional()
+  canonical?: boolean;
+
+  @IsArray()
+  @IsString({ each: true })
+  @IsOptional()
+  sourceRefs?: string[];
+
+  // Concept fields
   @IsString()
   @IsOptional()
   difficulty?: string;
 
-  @IsNumber()
+  @IsArray()
+  @IsString({ each: true })
   @IsOptional()
-  estimatedDuration?: number;
+  prerequisites?: string[];
 
+  @IsArray()
+  @IsString({ each: true })
+  @IsOptional()
+  learningObjectives?: string[];
+
+  @IsArray()
+  @IsString({ each: true })
+  @IsOptional()
+  relatedPapers?: string[];
+
+  @IsArray()
+  @IsString({ each: true })
+  @IsOptional()
+  keyInsights?: string[];
+
+  // Experiment fields
   @IsString()
   @IsOptional()
-  prerequisites?: string;
+  resultStatus?: string;
 
-  @IsString()
   @IsOptional()
-  learningOutcomes?: string;
+  metrics?: any;
 
-  @IsString()
+  @IsDateString()
   @IsOptional()
-  methodology?: string;
+  experimentDate?: string;
 
-  @IsString()
-  @IsOptional()
-  parameters?: string;
-
-  @IsString()
-  @IsOptional()
-  results?: string;
-
-  @IsString()
-  @IsOptional()
-  medium?: string;
-
-  @IsString()
-  @IsOptional()
-  context?: string;
-
-  @IsString()
-  @IsOptional()
-  criteria?: string;
-
-  @IsString()
-  @IsOptional()
-  options?: string;
-
+  // Decision fields
   @IsString()
   @IsOptional()
   outcome?: string;
 
-  @IsString()
+  @IsDateString()
   @IsOptional()
-  domain?: string;
+  decisionDate?: string;
+
+  @IsArray()
+  @IsString({ each: true })
+  @IsOptional()
+  participants?: string[];
+
+  @IsArray()
+  @IsString({ each: true })
+  @IsOptional()
+  alternatives?: string[];
 
   @IsString()
   @IsOptional()
-  tags?: string;
+  impactLevel?: string;
+
+  // Discussion fields
+  @IsString()
+  @IsOptional()
+  statusDiscussion?: string;
+
+  @IsArray()
+  @IsString({ each: true })
+  @IsOptional()
+  participantsDiscussion?: string[];
+
+  @IsDateString()
+  @IsOptional()
+  resolutionDate?: string;
+
+  // Project fields
+  @IsString()
+  @IsOptional()
+  projectStatus?: string;
+
+  @IsDateString()
+  @IsOptional()
+  startDate?: string;
+
+  @IsDateString()
+  @IsOptional()
+  endDate?: string;
+
+  @IsArray()
+  @IsString({ each: true })
+  @IsOptional()
+  milestones?: string[];
+
+  @IsArray()
+  @IsString({ each: true })
+  @IsOptional()
+  resources?: string[];
+
+  // Path fields
+  @IsString()
+  @IsOptional()
+  pathLevel?: string;
 
   @IsString()
   @IsOptional()
-  questionText?: string;
+  estimatedDuration?: string;
 
-  @IsString()
+  @IsArray()
+  @IsString({ each: true })
   @IsOptional()
-  answerType?: string;
+  requiredConcepts?: string[];
 
-  @IsString()
+  @IsArray()
+  @IsString({ each: true })
   @IsOptional()
-  correctAnswer?: string;
-
-  @IsString()
-  @IsOptional()
-  explanation?: string;
+  completionCriteria?: string[];
 }

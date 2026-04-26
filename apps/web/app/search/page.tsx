@@ -1,14 +1,16 @@
 'use client';
 
 import { useState } from 'react';
+import { api } from '@/lib/api';
+import { Node } from '@/types';
 
 export default function SearchPage() {
   const [q, setQ] = useState('');
-  const [results, setResults] = useState<any[]>([]);
+  const [results, setResults] = useState<Node[]>([]);
 
   async function search() {
-    const res = await fetch(`http://localhost:3001/nodes/search?q=${encodeURIComponent(q)}`);
-    if (res.ok) setResults(await res.json());
+    const res = await api.nodes.search(q);
+    setResults(res.data);
   }
 
   return (
@@ -26,7 +28,7 @@ export default function SearchPage() {
         </button>
       </div>
       <ul className="space-y-2">
-        {results.map((node: any) => (
+        {results.map((node) => (
           <li key={node.id} className="border p-3 rounded">
             <a href={`/nodes/${node.id}`} className="text-blue-600 hover:underline">
               {node.title}

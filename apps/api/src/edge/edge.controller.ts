@@ -1,13 +1,23 @@
-import { Controller, Get, Post, Delete, Body, Param } from '@nestjs/common';
+import {
+  Controller,
+  Get,
+  Post,
+  Patch,
+  Delete,
+  Body,
+  Param,
+} from '@nestjs/common';
 import { EdgeService } from './edge.service';
+import { CreateEdgeDto } from './dto/create-edge.dto';
+import { UpdateEdgeDto } from './dto/update-edge.dto';
 
 @Controller('edges')
 export class EdgeController {
   constructor(private readonly edgeService: EdgeService) {}
 
   @Post()
-  create(@Body() body: { sourceId: string; targetId: string; type: string; metadata?: string }) {
-    return this.edgeService.create(body);
+  create(@Body() dto: CreateEdgeDto) {
+    return this.edgeService.create(dto);
   }
 
   @Get()
@@ -18,6 +28,11 @@ export class EdgeController {
   @Get(':id')
   findOne(@Param('id') id: string) {
     return this.edgeService.findOne(id);
+  }
+
+  @Patch(':id')
+  update(@Param('id') id: string, @Body() dto: UpdateEdgeDto) {
+    return this.edgeService.update(id, dto);
   }
 
   @Delete(':id')
