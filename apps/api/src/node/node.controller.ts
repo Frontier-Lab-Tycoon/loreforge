@@ -6,6 +6,7 @@ import {
   Delete,
   Body,
   Param,
+  Query,
 } from '@nestjs/common';
 import { NodeService } from './node.service';
 import { CreateNodeDto } from './dto/create-node.dto';
@@ -18,6 +19,11 @@ export class NodeController {
   @Post()
   create(@Body() dto: CreateNodeDto) {
     return this.nodeService.create(dto);
+  }
+
+  @Get('search')
+  search(@Query('q') q: string) {
+    return this.nodeService.search(q);
   }
 
   @Get()
