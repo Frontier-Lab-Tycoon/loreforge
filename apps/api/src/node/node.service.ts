@@ -8,7 +8,7 @@ export class NodeService {
   constructor(private readonly prisma: PrismaService) {}
 
   create(dto: CreateNodeDto) {
-    return this.prisma.node.create({ data: dto as any });
+    return this.prisma.node.create({ data: dto });
   }
 
   search(q: string) {
@@ -39,7 +39,7 @@ export class NodeService {
   }
 
   update(id: string, dto: UpdateNodeDto) {
-    return this.prisma.node.update({ where: { id }, data: dto as any });
+    return this.prisma.node.update({ where: { id }, data: dto });
   }
 
   remove(id: string) {

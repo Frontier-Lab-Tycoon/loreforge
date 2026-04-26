@@ -1,24 +1,18 @@
 import { Injectable, NotFoundException } from '@nestjs/common';
 import { PrismaService } from '../prisma/prisma.service';
-import { Prisma } from '@prisma/client';
+import { CreateEdgeDto } from './dto/create-edge.dto';
+import { UpdateEdgeDto } from './dto/update-edge.dto';
 
 @Injectable()
 export class EdgeService {
   constructor(private readonly prisma: PrismaService) {}
 
-  create(data: { sourceId: string; targetId: string; type: string; metadata?: string }) {
-    return this.prisma.edge.create({
-      data: {
-        fromId: data.sourceId,
-        toId: data.targetId,
-        type: data.type as any,
-        metadata: data.metadata ? JSON.parse(data.metadata) : undefined,
-      } as Prisma.EdgeUncheckedCreateInput,
-    });
+  create(dto: CreateEdgeDto) {
+    return this.prisma.edge.create({ data: dto });
   }
 
   findAll() {
-    return this.prisma.edge.findMany({ include: { fromNode: true, toNode: true } });
+    return this.prisma.edge.findMany();
   }
 
   async findOne(id: string) {
@@ -28,6 +22,10 @@ export class EdgeService {
     });
     if (!edge) throw new NotFoundException(`Edge ${id} not found`);
     return edge;
+  }
+
+  update(id: string, dto: UpdateEdgeDto) {
+    return this.prisma.edge.update({ where: { id }, data: dto });
   }
 
   remove(id: string) {

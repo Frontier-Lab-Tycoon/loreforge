@@ -1,12 +1,9 @@
-async function getNode(id: string) {
-  const res = await fetch(`http://localhost:3001/nodes/${id}`, { cache: 'no-store' });
-  if (!res.ok) return null;
-  return res.json();
-}
+import { api } from '@/lib/api';
+import { Node } from '@/types';
 
 export default async function NodePage({ params }: { params: { id: string } }) {
-  const node = await getNode(params.id);
-  if (!node) return <div className="p-8">Node not found</div>;
+  const res = await api.nodes.get(params.id);
+  const node: Node = res.data;
 
   return (
     <main className="p-8 max-w-2xl">
@@ -14,7 +11,7 @@ export default async function NodePage({ params }: { params: { id: string } }) {
       <div className="text-sm text-gray-500 mb-4">
         {node.type} · {node.status}
       </div>
-      <p className="text-gray-700 whitespace-pre-wrap">{node.content}</p>
+      <p className="text-gray-700 whitespace-pre-wrap">{node.content ?? '(No content)'}</p>
     </main>
   );
 }

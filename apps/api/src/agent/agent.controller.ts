@@ -1,5 +1,6 @@
 import { Controller, Get, Post, Query, Body } from '@nestjs/common';
 import { AgentService } from './agent.service';
+import { CreateNodeDto } from '../node/dto/create-node.dto';
 
 @Controller('agent')
 export class AgentController {
@@ -11,8 +12,8 @@ export class AgentController {
   }
 
   @Post('ingest')
-  ingest(@Body() body: any) {
-    return this.agentService.ingest(body);
+  ingest(@Body() dto: CreateNodeDto) {
+    return this.agentService.ingest(dto);
   }
 
   @Get('query')
