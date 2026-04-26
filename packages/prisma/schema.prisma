@@ -7,20 +7,141 @@ datasource db {
   url      = env("DATABASE_URL")
 }
 
+enum NodeType {
+  CONCEPT
+  TOPIC
+  LESSON
+  PATH
+  EXPERIMENT
+  ARTIFACT
+  DECISION
+  DISCUSSION
+  PROJECT
+  QUESTION
+}
+
+enum NodeStatus {
+  DRAFT
+  ACTIVE
+  ARCHIVED
+  SUPERSEDED
+}
+
+enum Visibility {
+  PUBLIC
+  LAB
+  PRIVATE
+}
+
+enum EdgeType {
+  RELATED_TO
+  PREREQUISITE_OF
+  SUPERSEDES
+  DERIVED_FROM
+  IMPLEMENTS
+  PART_OF
+}
+
 model Node {
-  id          String   @id @default(cuid())
-  slug        String   @unique
-  title       String
-  type        String
-  status      String   @default("ACTIVE")
-  createdAt   DateTime @default(now())
-  updatedAt   DateTime @updatedAt
+  id                  String      @id @default(cuid())
+  slug                String      @unique
+  title               String
+  type                NodeType
+  status              NodeStatus  @default(ACTIVE)
+  visibility          Visibility  @default(PUBLIC)
+  summary             String?
+  content             String?
+  authors             String[]
+  tags                String[]
+  canonical           Boolean     @default(false)
+  sourceRefs          String[]
+  createdAt           DateTime    @default(now())
+  updatedAt           DateTime    @updatedAt
+
+  // Concept fields
+  difficulty          String?
+  prerequisites       String[]
+  learningObjectives  String[]
+  relatedPapers       String[]
+  keyInsights         String[]
+
+  // Experiment fields
+  resultStatus        String?
+  metrics             Json?
+  experimentDate      DateTime?
+
+  // Decision fields
+  outcome             String?
+  decisionDate        DateTime?
+  participants        String[]
+  alternatives        String[]
+  impactLevel         String?
+
+  // Discussion fields
+  statusDiscussion    String?
+  participantsDiscussion String[]
+  resolutionDate      DateTime?
+
+  // Project fields
+  projectStatus       String?
+  startDate           DateTime?
+  endDate             DateTime?
+  milestones          String[]
+  resources           String[]
+
+  // Path fields
+  pathLevel           String?
+  estimatedDuration   String?
+  requiredConcepts    String[]
+  completionCriteria  String[]
+
+  outgoingEdges       Edge[]      @relation("OutgoingEdges")
+  incomingEdges       Edge[]      @relation("IncomingEdges")
+  progress            UserProgress[]
+
+  @@index([type])
+  @@index([status])
+  @@index([tags])
 }
 
 model Edge {
-  id        String @id @default(cuid())
-  fromId    String
-  toId      String
-  type      String
-  createdAt DateTime @default(now())
+  id          String    @id @default(cuid())
+  fromId      String
+  toId        String
+  type        EdgeType
+  weight      Float     @default(1.0)
+  createdAt   DateTime  @default(now())
+
+  fromNode    Node      @relation("OutgoingEdges", fields: [fromId], references: [id], onDelete: Cascade)
+  toNode      Node      @relation("IncomingEdges", fields: [toId], references: [id], onDelete: Cascade)
+
+  @@unique([fromId, toId, type])
+  @@index([fromId])
+  @@index([toId])
+}
+
+model Source {
+  id          String    @id @default(cuid())
+  hash        String    @unique
+  path        String
+  size        Int
+  mimeType    String
+  nodeIds     String[]
+  createdAt   DateTime  @default(now())
+
+  @@index([hash])
+}
+
+model UserProgress {
+  id          String    @id @default(cuid())
+  nodeId      String
+  userId      String
+  status      String    @default("NOT_STARTED")
+  startedAt   DateTime?
+  completedAt DateTime?
+  notes       String?
+
+  node        Node      @relation(fields: [nodeId], references: [id], onDelete: Cascade)
+
+  @@unique([nodeId, userId])
 }

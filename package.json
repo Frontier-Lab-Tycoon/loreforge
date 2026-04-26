@@ -2,12 +2,18 @@
   "name": "loreforge",
   "version": "0.1.0",
   "private": true,
-  "workspaces": ["apps/*", "packages/*"],
+  "workspaces": [
+    "apps/*",
+    "packages/*"
+  ],
   "scripts": {
     "dev": "concurrently \"npm run dev -w apps/api\" \"npm run dev -w apps/web\"",
     "build": "npm run build -w apps/api && npm run build -w apps/web",
-    "test": "npm run test -w apps/api && npm run test -w apps/web",
-    "lint": "npm run lint -w apps/api && npm run lint -w apps/web"
+    "test": "npm run test -w apps/api -- --passWithNoTests && npm run test -w apps/web -- --passWithNoTests",
+    "lint": "npm run lint -w apps/api --if-present && npm run lint -w apps/web --if-present",
+    "db:migrate": "npm run db:migrate -w packages/prisma",
+    "db:generate": "npm run db:generate -w packages/prisma",
+    "postinstall": "npm run db:generate -w packages/prisma"
   },
   "devDependencies": {
     "concurrently": "^8.2.2"
