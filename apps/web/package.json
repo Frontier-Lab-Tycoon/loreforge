@@ -1,0 +1,11 @@
+{
+  "name": "@loreforge/web",
+  "version": "0.1.0",
+  "private": true,
+  "scripts": {
+    "build": "echo 'build stub'",
+    "dev": "echo 'dev stub'",
+    "test": "echo 'test stub'",
+    "lint": "echo 'lint stub'"
+  }
+}
